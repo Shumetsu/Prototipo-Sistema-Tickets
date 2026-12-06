@@ -1,0 +1,22 @@
+name: Prueba de CI/CD
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch: # Permite ejecutarlo manualmente con un botón desde GitHub
+
+jobs:
+  verificar-funcionamiento:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Descargar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: 2. Listar archivos del proyecto
+        run: ls -la
+
+      - name: 3. Confirmar ejecución exitosa
+        run: echo "¡El pipeline de GitHub Actions funciona correctamente!"
