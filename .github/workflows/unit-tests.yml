@@ -33,7 +33,7 @@ jobs:
       - name: 5. Ejecutar pruebas unitarias con cobertura
         run: |
           coverage run --source=tickets.models,tickets.services \
-            manage.py test tickets.tests.test_unit -v 2
+            manage.py test tickets.tests.test_unit tickets.tests.test_unit_pending -v 2
 
       - name: 6. Exigir cobertura mínima del 80%
         run: coverage report --fail-under=80 -m

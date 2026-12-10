@@ -31,4 +31,4 @@ jobs:
         run: python manage.py migrate --noinput
 
       - name: 5. Ejecutar pruebas de integración (endpoints + base de datos)
-        run: python manage.py test tickets.tests.test_integration -v 2
+        run: python manage.py test tickets.tests.test_integration tickets.tests.test_integration_pending -v 2

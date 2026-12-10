@@ -28,4 +28,4 @@ jobs:
           pip install -r requirements.txt
 
       - name: 4. Ejecutar pruebas de sistema (flujo completo + rendimiento)
-        run: python manage.py test tickets.tests.test_system -v 2
+        run: python manage.py test tickets.tests.test_system tickets.tests.test_system_pending -v 2
