@@ -2,9 +2,9 @@ name: Prueba de CI/CD
 
 on:
   push:
-    branches: [ "main", "master" ]
+    branches: [ "main", "master", "testing" ]
   pull_request:
-    branches: [ "main", "master" ]
+    branches: [ "main", "master", "testing" ]
   workflow_dispatch: # Permite ejecutarlo manualmente con un botón desde GitHub
 
 jobs:

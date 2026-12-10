@@ -2,9 +2,9 @@ name: Pruebas de Integración (APIs y BD)
 
 on:
   push:
-    branches: ["main", "master"]
+    branches: ["main", "master", "testing"]
   pull_request:
-    branches: ["main", "master"]
+    branches: ["main", "master", "testing"]
   workflow_dispatch:
 
 jobs:

@@ -2,9 +2,9 @@ name: Pruebas Unitarias (cobertura > 80%)
 
 on:
   push:
-    branches: ["main", "master"]
+    branches: ["main", "master", "testing"]
   pull_request:
-    branches: ["main", "master"]
+    branches: ["main", "master", "testing"]
   workflow_dispatch:
 
 jobs:
