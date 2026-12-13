@@ -1,0 +1,31 @@
+name: Pruebas de Seguridad (Autenticación y Autorización)
+
+on:
+  push:
+    branches: ["main", "master", "testing"]
+  pull_request:
+    branches: ["main", "master", "testing"]
+  workflow_dispatch:
+
+jobs:
+  security-tests:
+    name: Autenticación y autorización
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Descargar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: 2. Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: 3. Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: 4. Ejecutar pruebas de seguridad
+        run: python manage.py test tickets.tests.test_security -v 2
