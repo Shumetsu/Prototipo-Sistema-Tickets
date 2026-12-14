@@ -4,7 +4,6 @@ from json import JSONDecodeError
 
 from django.db.models import Count, Window
 from django.http import HttpResponse, JsonResponse
-from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
 from . import services
@@ -13,6 +12,21 @@ from .models import Ticket
 
 def _error(message, status):
     return JsonResponse({"error": message}, status=status)
+
+
+def _authentication_required(request):
+    if not request.user.is_authenticated:
+        return _error("Autenticación requerida.", 401)
+    return None
+
+
+def _staff_required(request):
+    denied = _authentication_required(request)
+    if denied:
+        return denied
+    if not request.user.is_staff:
+        return _error("No tiene permisos para esta operación.", 403)
+    return None
 
 
 def _parse_json(request):
@@ -56,9 +70,12 @@ def _parse_pagination(request):
     return limit, offset
 
 
-@csrf_exempt
 @require_http_methods(["GET", "POST"])
 def api_tickets(request):
+    denied = _authentication_required(request)
+    if denied:
+        return denied
+
     if request.method == "GET":
         try:
             status = _validate_filter(
@@ -115,6 +132,10 @@ def api_tickets(request):
             "results": data,
         })
 
+    denied = _staff_required(request)
+    if denied:
+        return denied
+
     try:
         ticket = services.create_ticket(_parse_json(request))
     except ValueError as exc:
@@ -126,9 +147,17 @@ def api_tickets(request):
     )
 
 
-@csrf_exempt
 @require_http_methods(["GET", "PATCH", "PUT", "DELETE"])
 def api_ticket_detail(request, ticket_id):
+    denied = _authentication_required(request)
+    if denied:
+        return denied
+
+    if request.method != "GET":
+        denied = _staff_required(request)
+        if denied:
+            return denied
+
     try:
         ticket = services.get_ticket(ticket_id)
     except Ticket.DoesNotExist:
@@ -183,4 +212,7 @@ def api_ticket_detail(request, ticket_id):
 
 @require_http_methods(["GET"])
 def api_stats(request):
+    denied = _authentication_required(request)
+    if denied:
+        return denied
     return JsonResponse(services.ticket_stats())

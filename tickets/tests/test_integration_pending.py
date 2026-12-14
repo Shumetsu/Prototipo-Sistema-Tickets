@@ -1,9 +1,16 @@
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 
 from tickets.models import Ticket
 
 
 class PaginationTests(TestCase):
+    def setUp(self):
+        staff = get_user_model().objects.create_user(
+            username="staff-page", password="ClaveSegura#2026", is_staff=True
+        )
+        self.client.force_login(staff)
+
     def _create_three(self):
         for index in range(3):
             Ticket.objects.create(
@@ -27,6 +34,12 @@ class PaginationTests(TestCase):
 
 
 class DeleteTicketTests(TestCase):
+    def setUp(self):
+        staff = get_user_model().objects.create_user(
+            username="staff-delete", password="ClaveSegura#2026", is_staff=True
+        )
+        self.client.force_login(staff)
+
     def test_delete_removes_ticket(self):
         ticket = Ticket.objects.create(
             title="Borrar", requester="R", email="r@empresa.cl"

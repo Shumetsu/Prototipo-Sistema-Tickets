@@ -1,6 +1,7 @@
 import json
 import time
 
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 
 from tickets.models import Ticket
@@ -8,6 +9,12 @@ from tickets.models import Ticket
 
 class EndToEndFlowTests(TestCase):
     """Prueba de sistema: recorrido completo del ciclo de vida de un ticket."""
+
+    def setUp(self):
+        staff = get_user_model().objects.create_user(
+            username="staff-e2e", password="ClaveSegura#2026", is_staff=True
+        )
+        self.client.force_login(staff)
 
     def _post(self, payload):
         return self.client.post(
@@ -106,9 +113,15 @@ class PerformanceTests(TestCase):
         ]
         Ticket.objects.bulk_create(tickets)
 
-    def test_list_endpoint_is_fast_and_uses_single_query(self):
+    def setUp(self):
+        staff = get_user_model().objects.create_user(
+            username="staff-perf", password="ClaveSegura#2026", is_staff=True
+        )
+        self.client.force_login(staff)
+
+    def test_list_endpoint_is_fast_and_avoids_n_plus_one(self):
         start = time.perf_counter()
-        with self.assertNumQueries(1):
+        with self.assertNumQueries(3):
             response = self.client.get("/api/tickets/")
         elapsed = time.perf_counter() - start
 
@@ -118,7 +131,7 @@ class PerformanceTests(TestCase):
 
     def test_stats_endpoint_response_time(self):
         start = time.perf_counter()
-        with self.assertNumQueries(3):
+        with self.assertNumQueries(5):
             response = self.client.get("/api/tickets/stats/")
         elapsed = time.perf_counter() - start
 

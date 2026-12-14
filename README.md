@@ -27,6 +27,10 @@ Es una maqueta para presentar y probar el flujo visual; no está preparada para 
 
 Estados: `Abierto` → `En progreso` → `Resuelto` → `Cerrado` (con retrocesos permitidos según `tickets/services.py`).
 
+Todas las rutas de la API requieren una sesión autenticada. Las operaciones de escritura (`POST`, `PATCH`, `PUT`) requieren un usuario con `is_staff=True`. La API conserva la protección CSRF de Django, por lo que los clientes con sesión deben enviar el token CSRF.
+
+Para desarrollo local sobre HTTP, las cookies seguras se pueden desactivar con `DJANGO_SECURE_COOKIES=0`. En producción deben permanecer activas y el servicio debe publicarse mediante HTTPS.
+
 ## Pruebas funcionales (Paso 9.1)
 
 Cada tipo de prueba se ejecuta en su propio workflow de GitHub Actions:
@@ -36,6 +40,7 @@ Cada tipo de prueba se ejecuta en su propio workflow de GitHub Actions:
 | Unitarias (> 80%) | `.github/workflows/unit-tests.yml` | `tickets/models.py` + `tickets/services.py` |
 | Integración (APIs, BD) | `.github/workflows/integration-tests.yml` | Endpoints JSON contra SQLite |
 | Sistema (E2E, rendimiento) | `.github/workflows/system-tests.yml` | Ciclo de vida completo + latencia |
+| Seguridad (autenticación y autorización) | `.github/workflows/security-tests.yml` | Acceso, roles, CSRF y cookies |
 
 Ejecución local:
 
@@ -45,4 +50,5 @@ coverage run --source=tickets.models,tickets.services manage.py test tickets.tes
 coverage report --fail-under=80 -m
 python manage.py test tickets.tests.test_integration -v 2
 python manage.py test tickets.tests.test_system -v 2
+python manage.py test tickets.tests.test_security -v 2
 ```

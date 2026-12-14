@@ -1,5 +1,6 @@
 import json
 
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 
 from tickets.models import Ticket
@@ -7,6 +8,12 @@ from tickets.models import Ticket
 
 class TicketApiIntegrationTests(TestCase):
     url_list = "/api/tickets/"
+
+    def setUp(self):
+        staff = get_user_model().objects.create_user(
+            username="staff", password="ClaveSegura#2026", is_staff=True
+        )
+        self.client.force_login(staff)
 
     def _post(self, payload, **kwargs):
         return self.client.post(

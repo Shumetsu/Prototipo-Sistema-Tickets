@@ -1,9 +1,16 @@
 import json
 
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 
 
 class EditFieldsFlowTests(TestCase):
+    def setUp(self):
+        staff = get_user_model().objects.create_user(
+            username="staff-edit", password="ClaveSegura#2026", is_staff=True
+        )
+        self.client.force_login(staff)
+
     def test_patch_updates_team_and_description(self):
         created = self.client.post(
             "/api/tickets/",
@@ -31,6 +38,12 @@ class EditFieldsFlowTests(TestCase):
 
 
 class LengthValidationFlowTests(TestCase):
+    def setUp(self):
+        staff = get_user_model().objects.create_user(
+            username="staff-length", password="ClaveSegura#2026", is_staff=True
+        )
+        self.client.force_login(staff)
+
     def test_create_rejects_overlong_title(self):
         response = self.client.post(
             "/api/tickets/",
